@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Química Visual — Moléculas 2D/3D</title>
+  <style>
+    :root {
+      --bg: #08111f;
+      --panel: rgba(255,255,255,.09);
+      --panel2: rgba(255,255,255,.13);
+      --text: #edf5ff;
+      --muted: #a9bad2;
+      --accent: #62d6ff;
+      --accent2: #8dffbd;
+      --warn: #ffd36a;
+      --danger: #ff7d93;
+      --line: rgba(255,255,255,.18);
+      --shadow: 0 22px 60px rgba(0,0,0,.35);
+      --radius: 24px;
+      --font: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font);
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 7%, rgba(98,214,255,.32), transparent 30%),
+        radial-gradient(circle at 86% 18%, rgba(141,255,189,.20), transparent 28%),
+        radial-gradient(circle at 50% 100%, rgba(138,114,255,.18), transparent 42%),
+        linear-gradient(135deg, #07101e 0%, #0b1324 48%, #0b1728 100%);
+      overflow-x: hidden;
+    }
+    .app { width: min(1220px, calc(100% - 32px)); margin: 0 auto; padding: 28px 0 42px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 22px; }
+    .brand { display:flex; align-items:center; gap:14px; }
+    .logo {
+      width: 54px; height: 54px; border-radius: 18px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow: 0 12px 34px rgba(98,214,255,.25);
+      position: relative; flex: 0 0 auto;
+    }
+    .logo:before, .logo:after { content:""; position:absolute; border-radius:50%; background:#07111f; }
+    .logo:before { width: 12px; height: 12px; left: 13px; top: 17px; box-shadow: 18px 14px 0 #07111f; }
+    .logo:after { width: 24px; height: 4px; left: 17px; top: 27px; transform: rotate(38deg); border-radius: 99px; }
+    h1 { font-size: clamp(1.55rem, 3vw, 2.4rem); line-height: 1.02; margin: 0; letter-spacing: -.04em; }
+    .subtitle { color: var(--muted); margin: 6px 0 0; font-size: .98rem; }
+    .badge {
+      border: 1px solid var(--line); background: rgba(255,255,255,.07); color: var(--muted);
+      padding: 10px 14px; border-radius: 999px; font-size: .88rem; white-space: nowrap;
+    }
+    .hero {
+      display: grid; grid-template-columns: 1.02fr .98fr; gap: 20px; align-items: stretch;
+    }
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,.115), rgba(255,255,255,.065));
+      border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+      backdrop-filter: blur(18px); overflow: hidden;
+    }
+    .search-card { padding: 24px; }
+    .search-title { font-size: 1.18rem; font-weight: 750; margin: 0 0 12px; }
+    .search-row { display: flex; gap: 12px; align-items: center; }
+    input[type="text"] {
+      width: 100%; padding: 17px 18px; border: 1px solid rgba(255,255,255,.20); border-radius: 18px;
+      outline: none; background: rgba(3,10,20,.42); color: var(--text); font-size: 1rem;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.03);
+    }
+    input[type="text"]::placeholder { color: #8192aa; }
+    button {
+      border: 0; cursor: pointer; color: #04101b; font-weight: 800; letter-spacing: -.01em;
+      background: linear-gradient(135deg, var(--accent), var(--accent2)); border-radius: 16px; padding: 16px 18px;
+      transition: transform .16s ease, filter .16s ease, opacity .16s ease; white-space: nowrap;
+    }
+    button:hover { transform: translateY(-1px); filter: brightness(1.05); }
+    button:active { transform: translateY(1px); }
+    button.secondary { background: rgba(255,255,255,.10); color: var(--text); border: 1px solid var(--line); }
+    button.ghost { background: transparent; color: var(--accent); border: 1px solid rgba(98,214,255,.35); }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .chip { padding: 8px 10px; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12); color: var(--muted); font-size: .86rem; cursor: pointer; }
+    .chip:hover { color: var(--text); border-color: rgba(98,214,255,.45); }
+    .help-card { padding: 24px; position: relative; min-height: 232px; }
+    .help-card h2 { margin: 0 0 10px; font-size: 1.16rem; }
+    .help-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0 0; }
+    .help-item { background: rgba(0,0,0,.16); border: 1px solid rgba(255,255,255,.10); border-radius: 16px; padding: 12px; color: var(--muted); font-size: .92rem; }
+    .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:7px; background: var(--accent2); }
+    .main { margin-top: 20px; display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(320px, .8fr); gap: 20px; }
+    .viewer-card { min-height: 630px; display:flex; flex-direction:column; }
+    .viewer-top { display:flex; justify-content: space-between; align-items:center; padding: 16px 18px; border-bottom: 1px solid var(--line); gap: 12px; }
+    .viewer-title { font-weight: 800; }
+    .viewer-meta { color: var(--muted); font-size: .9rem; margin-top:3px; }
+    .controls { display:flex; gap:8px; align-items:center; flex-wrap: wrap; justify-content:flex-end; }
+    .controls button { padding: 10px 12px; border-radius: 12px; font-size:.88rem; }
+    .viewer-wrap { position: relative; flex:1; min-height: 530px; background: radial-gradient(circle at 50% 40%, rgba(98,214,255,.11), transparent 45%), rgba(0,0,0,.12); overflow:hidden; touch-action: none; }
+    #viewer2d, #viewer3d { position:absolute; inset:0; width:100%; height:100%; display:block; }
+    #viewer2d text { user-select: none; font-weight: 800; paint-order: stroke; stroke: rgba(8,17,31,.65); stroke-width: 5px; stroke-linejoin: round; }
+    .empty-state { position:absolute; inset:0; display:grid; place-items:center; text-align:center; padding: 24px; color: var(--muted); }
+    .empty-inner { max-width: 470px; }
+    .empty-inner .big { font-size: 3rem; margin-bottom: 12px; }
+    .info-card { padding: 20px; min-height: 630px; }
+    .info-card h2 { margin: 0 0 14px; font-size: 1.22rem; }
+    .kv { display:grid; gap:10px; }
+    .kv-row { background: rgba(255,255,255,.075); border: 1px solid rgba(255,255,255,.11); border-radius: 16px; padding: 13px 14px; }
+    .kv-label { color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 4px; }
+    .kv-value { font-weight: 750; line-height:1.35; }
+    .description { margin-top: 14px; background: rgba(98,214,255,.10); border: 1px solid rgba(98,214,255,.20); border-radius: 18px; padding: 15px; color: #dceeff; line-height: 1.55; }
+    .legend { margin-top: 16px; display:grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .legend-item { display:flex; align-items:center; gap:8px; color: var(--muted); font-size:.88rem; }
+    .swatch { width:14px; height:14px; border-radius:50%; border:1px solid rgba(255,255,255,.35); }
+    .modal-backdrop { position: fixed; inset:0; background: rgba(0,0,0,.58); display:none; place-items:center; z-index: 30; padding: 20px; }
+    .modal-backdrop.show { display:grid; }
+    .modal { width: min(520px, 100%); border-radius: 26px; border:1px solid var(--line); background: linear-gradient(180deg, #17243a, #0b1526); box-shadow: var(--shadow); padding: 24px; }
+    .modal h2 { margin: 0 0 7px; font-size:1.45rem; letter-spacing:-.03em; }
+    .modal p { color: var(--muted); margin: 0 0 18px; line-height:1.5; }
+    .choice-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .choice { text-align:left; padding:18px; border-radius:20px; background: rgba(255,255,255,.08); color: var(--text); border: 1px solid rgba(255,255,255,.14); min-height: 126px; }
+    .choice strong { display:block; font-size:1.16rem; margin-bottom:8px; color: #fff; }
+    .choice span { color: var(--muted); font-weight:500; white-space:normal; line-height:1.35; }
+    .notice { display:none; margin-top:14px; padding: 12px 14px; border-radius: 16px; background: rgba(255,125,147,.12); border:1px solid rgba(255,125,147,.24); color:#ffdce3; }
+    .notice.show { display:block; }
+    .formula { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .pill { display:inline-flex; gap:6px; align-items:center; border:1px solid rgba(98,214,255,.35); color:#d7f5ff; padding:5px 8px; border-radius:999px; font-size:.82rem; }
+    @media (max-width: 960px) { .hero, .main { grid-template-columns: 1fr; } .info-card, .viewer-card { min-height:auto; } .viewer-wrap { min-height: 500px; } header { align-items:flex-start; flex-direction:column; } .badge { white-space:normal; } }
+    @media (max-width: 560px) { .app { width: min(100% - 18px, 1220px); padding-top: 14px; } .search-row { flex-direction:column; } .search-row button { width:100%; } .help-list, .choice-grid, .legend { grid-template-columns:1fr; } .viewer-top { flex-direction:column; align-items:flex-start; } .controls { justify-content:flex-start; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>Química Visual</h1>
+          <p class="subtitle">Moléculas, funções orgânicas e modelos 2D/3D interativos.</p>
+        </div>
+      </div>
+      <div class="badge">Sempre pergunta: <b>Modelo 2D ou Modelo 3D?</b></div>
+    </header>
+
+    <section class="hero">
+      <div class="card search-card">
+        <p class="search-title">Digite uma molécula, composto químico ou função orgânica</p>
+        <div class="search-row">
+          <input id="query" type="text" placeholder="Ex.: Metano, Etanol, Benzeno, Ácido acético, Álcool, Cetona..." autocomplete="off" />
+          <button id="searchBtn">Visualizar</button>
+        </div>
+        <div id="notice" class="notice">Molécula não encontrada. Tente outro nome ou fórmula química.</div>
+        <div class="chips" id="chips"></div>
+      </div>
+      <div class="card help-card">
+        <h2>O que o aplicativo reconhece?</h2>
+        <p class="subtitle">Hidrocarbonetos, álcoois, aldeídos, cetonas, ácidos carboxílicos, éteres, ésteres, aminas, amidas, haletos orgânicos, aromáticos e moléculas comuns.</p>
+        <div class="help-list">
+          <div class="help-item"><span class="dot"></span>2D com ligações simples, duplas e triplas</div>
+          <div class="help-item"><span class="dot"></span>3D com esferas, cilindros e rotação livre</div>
+          <div class="help-item"><span class="dot"></span>Zoom e movimentação por mouse ou toque</div>
+          <div class="help-item"><span class="dot"></span>Dados químicos e classificação orgânica</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="main">
+      <div class="card viewer-card">
+        <div class="viewer-top">
+          <div>
+            <div class="viewer-title" id="viewerName">Nenhuma estrutura gerada</div>
+            <div class="viewer-meta" id="viewerMode">Pesquise uma molécula e escolha a visualização.</div>
+          </div>
+          <div class="controls">
+            <button class="secondary" id="resetBtn">Centralizar</button>
+            <button class="ghost" id="switchBtn" disabled>Trocar 2D/3D</button>
+          </div>
+        </div>
+        <div class="viewer-wrap" id="viewerWrap">
+          <svg id="viewer2d" aria-label="Visualizador 2D"></svg>
+          <canvas id="viewer3d" aria-label="Visualizador 3D"></canvas>
+          <div class="empty-state" id="emptyState">
+            <div class="empty-inner">
+              <div class="big">⚗️</div>
+              <h2>Comece digitando uma molécula</h2>
+              <p>Antes de qualquer estrutura aparecer, você deverá escolher obrigatoriamente entre Modelo 2D e Modelo 3D.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="card info-card">
+        <h2>Informações químicas</h2>
+        <div class="kv" id="infoBox">
+          <div class="kv-row"><div class="kv-label">Status</div><div class="kv-value">Aguardando pesquisa.</div></div>
+        </div>
+        <div class="description" id="descBox">As informações da molécula ou função orgânica serão exibidas aqui após a seleção do modelo.</div>
+        <div class="legend" id="legend"></div>
+      </aside>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <h2 id="modalTitle">Como deseja visualizar a estrutura?</h2>
+      <p id="modalMol">Escolha o tipo de modelo antes da geração.</p>
+      <div class="choice-grid">
+        <button class="choice" id="choose2d"><strong>Modelo 2D</strong><span>Fórmula estrutural plana, ligações corretas, zoom e movimentação.</span></button>
+        <button class="choice" id="choose3d"><strong>Modelo 3D</strong><span>Átomos como esferas, ligações como cilindros, rotação livre e zoom.</span></button>
+      </div>
+      <div style="margin-top:12px; display:flex; justify-content:flex-end;"><button class="secondary" id="cancelModal">Cancelar</button></div>
+    </div>
+  </div>
+
+  <script>
+    const ELEMENTS = {
+      H:{name:'Hidrogênio', color:'#f7f9ff', radius:.31, mass:1.008}, C:{name:'Carbono', color:'#2d3340', radius:.76, mass:12.011},
+      O:{name:'Oxigênio', color:'#f04444', radius:.66, mass:15.999}, N:{name:'Nitrogênio', color:'#3578ff', radius:.71, mass:14.007},
+      S:{name:'Enxofre', color:'#ffd342', radius:1.05, mass:32.06}, P:{name:'Fósforo', color:'#ff9f40', radius:1.07, mass:30.974},
+      F:{name:'Flúor', color:'#7cff9b', radius:.57, mass:18.998}, Cl:{name:'Cloro', color:'#3dd95b', radius:1.02, mass:35.45},
+      Br:{name:'Bromo', color:'#a84328', radius:1.2, mass:79.904}, I:{name:'Iodo', color:'#7b45ad', radius:1.39, mass:126.904}
+    };
+
+    const SAMPLES = ['Metano','Etanol','Benzeno','Ácido acético','Acetona','Formaldeído','Éter dimetílico','Acetato de etila','Metilamina','Acetamida','Cloroetano','Álcool','Cetona'];
+    document.getElementById('chips').innerHTML = SAMPLES.map(s => `<span class="chip" data-q="${s}">${s}</span>`).join('');
+
+    function makeFormula(counts) {
+      const order = ['C','H','N','O','F','Cl','Br','I','S','P'];
+      const keys = [...order.filter(k=>counts[k]), ...Object.keys(counts).filter(k=>!order.includes(k)).sort()];
+      return keys.map(k => k + (counts[k] > 1 ? `<sub>${counts[k]}</sub>` : '')).join('');
+    }
+    function formulaPlain(counts) { return makeFormula(counts).replace(/<\/?sub>/g,''); }
+    function molarMass(counts) { return Object.entries(counts).reduce((s,[e,n]) => s + (ELEMENTS[e]?.mass || 0) * n, 0); }
+    function normalize(s){ return (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,''); }
+
+    function atom(id, el, x, y, z=0){ return {id, el, x, y, z}; }
+    function bond(a,b,order=1){ return {a,b,order}; }
+    function withInfo(m){
+      if (!m.formulaHTML) m.formulaHTML = makeFormula(m.counts);
+      if (!m.formulaPlain) m.formulaPlain = formulaPlain(m.counts);
+      if (!m.mass) m.mass = molarMass(m.counts).toFixed(2) + ' g/mol';
+      if (!m.atoms3d) m.atoms3d = m.atoms2d.map(p => ({...p, z: p.z || 0}));
+      return m;
+    }
+
+    const molecules = [
+      withInfo({ key:'metano', names:['metano','methane','ch4'], display:'Metano', counts:{C:1,H:4}, classification:'Hidrocarboneto — alcano', description:'O metano é o alcano mais simples. O carbono apresenta geometria tetraédrica com ângulos próximos de 109,5°.',
+        atoms2d:[atom('C','C',0,0),atom('H1','H',0,-1.25),atom('H2','H',1.25,0),atom('H3','H',0,1.25),atom('H4','H',-1.25,0)], bonds:[bond('C','H1'),bond('C','H2'),bond('C','H3'),bond('C','H4')],
+        atoms3d:[atom('C','C',0,0,0), atom('H1','H',1,1,1), atom('H2','H',-1,-1,1), atom('H3','H',-1,1,-1), atom('H4','H',1,-1,-1)]}),
+      withInfo({ key:'etano', names:['etano','ethane','c2h6'], display:'Etano', counts:{C:2,H:6}, classification:'Hidrocarboneto — alcano', description:'Alcano saturado com ligação simples C–C e carbonos aproximadamente tetraédricos.',
+        atoms2d:[atom('C1','C',-0.7,0),atom('C2','C',0.7,0),atom('H1','H',-1.45,-.95),atom('H2','H',-1.45,.95),atom('H3','H',-.7,1.25),atom('H4','H',1.45,-.95),atom('H5','H',1.45,.95),atom('H6','H',.7,-1.25)], bonds:[bond('C1','C2'),bond('C1','H1'),bond('C1','H2'),bond('C1','H3'),bond('C2','H4'),bond('C2','H5'),bond('C2','H6')],
+        atoms3d:[atom('C1','C',-.75,0,0),atom('C2','C',.75,0,0),atom('H1','H',-1.18,1,.7),atom('H2','H',-1.18,-1,.7),atom('H3','H',-1.18,0,-1.1),atom('H4','H',1.18,1,-.7),atom('H5','H',1.18,-1,-.7),atom('H6','H',1.18,0,1.1)]}),
+      withInfo({ key:'eteno', names:['eteno','etileno','ethylene','c2h4'], display:'Eteno / Etileno', counts:{C:2,H:4}, classification:'Hidrocarboneto — alceno', description:'Possui dupla ligação C=C. Cada carbono é trigonal planar, com ângulos próximos de 120°.', atoms2d:[atom('C1','C',-.65,0),atom('C2','C',.65,0),atom('H1','H',-1.35,-.85),atom('H2','H',-1.35,.85),atom('H3','H',1.35,-.85),atom('H4','H',1.35,.85)], bonds:[bond('C1','C2',2),bond('C1','H1'),bond('C1','H2'),bond('C2','H3'),bond('C2','H4')], atoms3d:null}),
+      withInfo({ key:'etino', names:['etino','acetileno','ethyne','acetylene','c2h2'], display:'Etino / Acetileno', counts:{C:2,H:2}, classification:'Hidrocarboneto — alcino', description:'Molécula linear com ligação tripla C≡C e carbonos sp.', atoms2d:[atom('H1','H',-1.8,0),atom('C1','C',-.65,0),atom('C2','C',.65,0),atom('H2','H',1.8,0)], bonds:[bond('H1','C1'),bond('C1','C2',3),bond('C2','H2')], atoms3d:[atom('H1','H',-1.8,0,0),atom('C1','C',-.65,0,0),atom('C2','C',.65,0,0),atom('H2','H',1.8,0,0)]}),
+      withInfo({ key:'etanol', names:['etanol','alcool etilico','álcool etílico','ethanol','c2h6o','ch3ch2oh'], display:'Etanol', counts:{C:2,H:6,O:1}, classification:'Álcool primário', description:'Álcool de dois carbonos. O grupo hidroxila (–OH) torna a molécula polar e capaz de formar ligações de hidrogênio.', atoms2d:[atom('C1','C',-1,0),atom('C2','C',.25,0),atom('O','O',1.45,0),atom('HO','H',2.25,0),atom('H1','H',-1.65,-.85),atom('H2','H',-1.65,.85),atom('H3','H',-1,1.22),atom('H4','H',.25,-1.15),atom('H5','H',.25,1.15)], bonds:[bond('C1','C2'),bond('C2','O'),bond('O','HO'),bond('C1','H1'),bond('C1','H2'),bond('C1','H3'),bond('C2','H4'),bond('C2','H5')], atoms3d:[atom('C1','C',-1.1,0,0),atom('C2','C',.35,0,0),atom('O','O',1.55,.35,0),atom('HO','H',2.1,-.35,.1),atom('H1','H',-1.45,1,.4),atom('H2','H',-1.45,-.9,.5),atom('H3','H',-1.45,-.1,-1),atom('H4','H',.45,.95,-.55),atom('H5','H',.45,-.85,-.65)]}),
+      withInfo({ key:'metanol', names:['metanol','alcool metilico','methanol','ch4o','ch3oh'], display:'Metanol', counts:{C:1,H:4,O:1}, classification:'Álcool primário', description:'O metanol é o menor álcool, contendo o grupo funcional hidroxila ligado a um carbono saturado.', atoms2d:[atom('C','C',-.55,0),atom('O','O',.75,0),atom('HO','H',1.55,0),atom('H1','H',-1.25,-.9),atom('H2','H',-1.25,.9),atom('H3','H',-.55,1.2)], bonds:[bond('C','O'),bond('O','HO'),bond('C','H1'),bond('C','H2'),bond('C','H3')], atoms3d:[atom('C','C',-.55,0,0),atom('O','O',.85,.2,0),atom('HO','H',1.45,-.45,.15),atom('H1','H',-.95,1,.45),atom('H2','H',-.95,-.95,.45),atom('H3','H',-.95,0,-1)]}),
+      withInfo({ key:'benzeno', names:['benzeno','benzene','c6h6'], display:'Benzeno', counts:{C:6,H:6}, classification:'Hidrocarboneto aromático', description:'Anel aromático de seis carbonos com elétrons π deslocalizados. A representação alterna ligações duplas e simples por convenção.', atoms2d:[...Array.from({length:6},(_,i)=>atom('C'+(i+1),'C',Math.cos(Math.PI/6+i*Math.PI/3),Math.sin(Math.PI/6+i*Math.PI/3))),...Array.from({length:6},(_,i)=>atom('H'+(i+1),'H',1.75*Math.cos(Math.PI/6+i*Math.PI/3),1.75*Math.sin(Math.PI/6+i*Math.PI/3)))], bonds:[bond('C1','C2',2),bond('C2','C3'),bond('C3','C4',2),bond('C4','C5'),bond('C5','C6',2),bond('C6','C1'),...Array.from({length:6},(_,i)=>bond('C'+(i+1),'H'+(i+1)))], atoms3d:null}),
+      withInfo({ key:'fenol', names:['fenol','phenol','c6h6o'], display:'Fenol', counts:{C:6,H:6,O:1}, classification:'Aromático — fenol', description:'Composto aromático em que uma hidroxila está ligada diretamente ao anel benzênico.', atoms2d:[...Array.from({length:6},(_,i)=>atom('C'+(i+1),'C',Math.cos(Math.PI/6+i*Math.PI/3),Math.sin(Math.PI/6+i*Math.PI/3))),atom('O','O',1.75*Math.cos(Math.PI/6),1.75*Math.sin(Math.PI/6)),atom('HO','H',2.45*Math.cos(Math.PI/6),2.45*Math.sin(Math.PI/6)),...Array.from({length:5},(_,i)=>{const idx=i+2; return atom('H'+idx,'H',1.75*Math.cos(Math.PI/6+(idx-1)*Math.PI/3),1.75*Math.sin(Math.PI/6+(idx-1)*Math.PI/3));})], bonds:[bond('C1','C2',2),bond('C2','C3'),bond('C3','C4',2),bond('C4','C5'),bond('C5','C6',2),bond('C6','C1'),bond('C1','O'),bond('O','HO'),...Array.from({length:5},(_,i)=>bond('C'+(i+2),'H'+(i+2)))], atoms3d:null}),
+      withInfo({ key:'acidoacetico', names:['acido acetico','ácido acético','etanoico','acetic acid','ch3cooh','c2h4o2'], display:'Ácido acético / Ácido etanoico', counts:{C:2,H:4,O:2}, classification:'Ácido carboxílico', description:'Contém o grupo carboxila (–COOH). É o principal ácido presente no vinagre.', atoms2d:[atom('C1','C',-1,0),atom('C2','C',.2,0),atom('O1','O',.9,-.9),atom('O2','O',.9,.9),atom('HO','H',1.65,.9),atom('H1','H',-1.65,-.85),atom('H2','H',-1.65,.85),atom('H3','H',-1,1.2)], bonds:[bond('C1','C2'),bond('C2','O1',2),bond('C2','O2'),bond('O2','HO'),bond('C1','H1'),bond('C1','H2'),bond('C1','H3')], atoms3d:[atom('C1','C',-1,0,0),atom('C2','C',.35,0,0),atom('O1','O',.9,-1,0),atom('O2','O',1,.9,0),atom('HO','H',1.9,.75,.1),atom('H1','H',-1.35,.9,.45),atom('H2','H',-1.35,-.85,.5),atom('H3','H',-1.35,-.05,-1)]}),
+      withInfo({ key:'acidometanoico', names:['acido formico','ácido fórmico','metanoico','formic acid','hcooh','ch2o2'], display:'Ácido fórmico / Ácido metanoico', counts:{C:1,H:2,O:2}, classification:'Ácido carboxílico', description:'O ácido carboxílico mais simples; ocorre em algumas formigas e urtigas.', atoms2d:[atom('Hc','H',-1.1,0),atom('C','C',0,0),atom('O1','O',.75,-.9),atom('O2','O',.75,.9),atom('HO','H',1.55,.9)], bonds:[bond('Hc','C'),bond('C','O1',2),bond('C','O2'),bond('O2','HO')], atoms3d:null}),
+      withInfo({ key:'acetona', names:['acetona','propanona','acetone','c3h6o','ch3coch3'], display:'Acetona / Propanona', counts:{C:3,H:6,O:1}, classification:'Cetona', description:'Cetona simples com grupo carbonila (C=O) ligado a dois carbonos. É solvente comum em laboratório e no cotidiano.', atoms2d:[atom('C1','C',-1.25,0),atom('C2','C',0,0),atom('C3','C',1.25,0),atom('O','O',0,-1.15),atom('H1','H',-1.9,-.85),atom('H2','H',-1.9,.85),atom('H3','H',-1.25,1.2),atom('H4','H',1.9,-.85),atom('H5','H',1.9,.85),atom('H6','H',1.25,1.2)], bonds:[bond('C1','C2'),bond('C2','C3'),bond('C2','O',2),bond('C1','H1'),bond('C1','H2'),bond('C1','H3'),bond('C3','H4'),bond('C3','H5'),bond('C3','H6')], atoms3d:[atom('C2','C',0,0,0),atom('O','O',0,-1.2,0),atom('C1','C',-1.35,.25,0),atom('C3','C',1.35,.25,0),atom('H1','H',-1.7,1.1,.55),atom('H2','H',-1.8,-.55,.65),atom('H3','H',-1.6,.3,-1),atom('H4','H',1.7,1.1,-.55),atom('H5','H',1.8,-.55,-.65),atom('H6','H',1.6,.3,1)]}),
+      withInfo({ key:'formaldeido', names:['formaldeido','formaldeído','metanal','formaldehyde','ch2o'], display:'Formaldeído / Metanal', counts:{C:1,H:2,O:1}, classification:'Aldeído', description:'Aldeído mais simples. Possui grupo carbonila terminal, com fórmula H₂C=O.', atoms2d:[atom('C','C',0,0),atom('O','O',1.1,0),atom('H1','H',-.75,-.85),atom('H2','H',-.75,.85)], bonds:[bond('C','O',2),bond('C','H1'),bond('C','H2')], atoms3d:[atom('C','C',0,0,0),atom('O','O',1.2,0,0),atom('H1','H',-.65,.95,0),atom('H2','H',-.65,-.95,0)]}),
+      withInfo({ key:'acetaldeido', names:['acetaldeido','acetaldeído','etanal','acetaldehyde','c2h4o','ch3cho'], display:'Acetaldeído / Etanal', counts:{C:2,H:4,O:1}, classification:'Aldeído', description:'Aldeído de dois carbonos; possui o grupo terminal –CHO.', atoms2d:[atom('C1','C',-1,0),atom('C2','C',.25,0),atom('O','O',1.15,-.75),atom('Hc','H',1.1,.8),atom('H1','H',-1.65,-.85),atom('H2','H',-1.65,.85),atom('H3','H',-1,1.2)], bonds:[bond('C1','C2'),bond('C2','O',2),bond('C2','Hc'),bond('C1','H1'),bond('C1','H2'),bond('C1','H3')], atoms3d:null}),
+      withInfo({ key:'eterdimetilico', names:['eter dimetilico','éter dimetílico','dimetil eter','dimethyl ether','ch3och3','c2h6o'], display:'Éter dimetílico', counts:{C:2,H:6,O:1}, classification:'Éter', description:'Éter simples com oxigênio entre dois grupos metila: R–O–R\'.', atoms2d:[atom('C1','C',-1.15,0),atom('O','O',0,0),atom('C2','C',1.15,0),atom('H1','H',-1.8,-.85),atom('H2','H',-1.8,.85),atom('H3','H',-1.15,1.2),atom('H4','H',1.8,-.85),atom('H5','H',1.8,.85),atom('H6','H',1.15,1.2)], bonds:[bond('C1','O'),bond('O','C2'),bond('C1','H1'),bond('C1','H2'),bond('C1','H3'),bond('C2','H4'),bond('C2','H5'),bond('C2','H6')], atoms3d:null}),
+      withInfo({ key:'acetatodeetila', names:['acetato de etila','ethyl acetate','etanoato de etila','c4h8o2','ch3cooch2ch3'], display:'Acetato de etila', counts:{C:4,H:8,O:2}, classification:'Éster', description:'Éster de odor frutado formado por ácido acético e etanol. O grupo funcional é R–COO–R\'.', atoms2d:[atom('C1','C',-2,0),atom('C2','C',-.85,0),atom('O1','O',-.35,-1),atom('O2','O',0.3,.45),atom('C3','C',1.45,.45),atom('C4','C',2.6,.45),atom('H1','H',-2.65,-.85),atom('H2','H',-2.65,.85),atom('H3','H',-2,1.2),atom('H4','H',1.45,1.45),atom('H5','H',1.45,-.55),atom('H6','H',3.25,-.4),atom('H7','H',3.25,1.3),atom('H8','H',2.6,-.75)], bonds:[bond('C1','C2'),bond('C2','O1',2),bond('C2','O2'),bond('O2','C3'),bond('C3','C4'),bond('C1','H1'),bond('C1','H2'),bond('C1','H3'),bond('C3','H4'),bond('C3','H5'),bond('C4','H6'),bond('C4','H7'),bond('C4','H8')], atoms3d:null}),
+      withInfo({ key:'metilamina', names:['metilamina','methylamine','ch3nh2','ch5n'], display:'Metilamina', counts:{C:1,H:5,N:1}, classification:'Amina primária', description:'Amina primária derivada da amônia, com caráter básico devido ao par de elétrons no nitrogênio.', atoms2d:[atom('C','C',-.6,0),atom('N','N',.7,0),atom('HN1','H',1.35,-.65),atom('HN2','H',1.35,.65),atom('H1','H',-1.25,-.85),atom('H2','H',-1.25,.85),atom('H3','H',-.6,1.2)], bonds:[bond('C','N'),bond('N','HN1'),bond('N','HN2'),bond('C','H1'),bond('C','H2'),bond('C','H3')], atoms3d:null}),
+      withInfo({ key:'acetamida', names:['acetamida','ethanamide','etanamida','acetoamida','c2h5no','ch3conh2'], display:'Acetamida / Etanamida', counts:{C:2,H:5,N:1,O:1}, classification:'Amida', description:'Amida simples, contendo o grupo –CONH₂. Amidas possuem ressonância entre carbonila e nitrogênio.', atoms2d:[atom('C1','C',-1,0),atom('C2','C',.25,0),atom('O','O',.9,-.9),atom('N','N',.95,.8),atom('HN1','H',1.65,.35),atom('HN2','H',1.55,1.25),atom('H1','H',-1.65,-.85),atom('H2','H',-1.65,.85),atom('H3','H',-1,1.2)], bonds:[bond('C1','C2'),bond('C2','O',2),bond('C2','N'),bond('N','HN1'),bond('N','HN2'),bond('C1','H1'),bond('C1','H2'),bond('C1','H3')], atoms3d:null}),
+      withInfo({ key:'cloroetano', names:['cloroetano','chloroethane','cloreto de etila','c2h5cl'], display:'Cloroetano', counts:{C:2,H:5,Cl:1}, classification:'Haleto orgânico', description:'Haleto orgânico em que um átomo de cloro substitui um hidrogênio do etano.', atoms2d:[atom('C1','C',-1,0),atom('C2','C',.25,0),atom('Cl','Cl',1.5,0),atom('H1','H',-1.65,-.85),atom('H2','H',-1.65,.85),atom('H3','H',-1,1.2),atom('H4','H',.25,-1.15),atom('H5','H',.25,1.15)], bonds:[bond('C1','C2'),bond('C2','Cl'),bond('C1','H1'),bond('C1','H2'),bond('C1','H3'),bond('C2','H4'),bond('C2','H5')], atoms3d:null}),
+      withInfo({ key:'clorometano', names:['clorometano','chloromethane','cloreto de metila','ch3cl'], display:'Clorometano', counts:{C:1,H:3,Cl:1}, classification:'Haleto orgânico', description:'Haleto de alquila simples, com ligação C–Cl polarizada.', atoms2d:[atom('C','C',0,0),atom('Cl','Cl',1.25,0),atom('H1','H',-.65,-.9),atom('H2','H',-.65,.9),atom('H3','H',0,1.2)], bonds:[bond('C','Cl'),bond('C','H1'),bond('C','H2'),bond('C','H3')], atoms3d:null}),
+      withInfo({ key:'agua', names:['agua','água','water','h2o'], display:'Água', counts:{H:2,O:1}, classification:'Molécula inorgânica comum', description:'Molécula angular com ângulo H–O–H próximo de 104,5°. Incluída como referência de geometria molecular.', atoms2d:[atom('O','O',0,0),atom('H1','H',-.85,.75),atom('H2','H',.85,.75)], bonds:[bond('O','H1'),bond('O','H2')], atoms3d:[atom('O','O',0,0,0),atom('H1','H',-.76,.58,0),atom('H2','H',.76,.58,0)]}),
+      withInfo({ key:'amonia', names:['amonia','amônia','ammonia','nh3'], display:'Amônia', counts:{N:1,H:3}, classification:'Molécula comum — base de Brønsted', description:'Apresenta geometria piramidal trigonal devido ao par de elétrons não ligante no nitrogênio.', atoms2d:[atom('N','N',0,0),atom('H1','H',0,-1.1),atom('H2','H',-.95,.65),atom('H3','H',.95,.65)], bonds:[bond('N','H1'),bond('N','H2'),bond('N','H3')], atoms3d:[atom('N','N',0,0,.25),atom('H1','H',0,-1,0),atom('H2','H',.86,.5,0),atom('H3','H',-.86,.5,0)]})
+    ];
+
+    const genericFunctions = [
+      withInfo({ key:'alcool', names:['alcool','álcool','alcoois','alcohol'], display:'Função orgânica: Álcool', counts:{C:1,H:4,O:1}, formulaHTML:'R–OH', formulaPlain:'R-OH', mass:'Depende do radical R', classification:'Álcool', description:'Álcoois possuem grupo hidroxila (–OH) ligado a carbono saturado. Exemplo exibido: metanol como modelo simplificado R–OH.', atoms2d:[atom('R','C',-.8,0),atom('O','O',.45,0),atom('H','H',1.35,0)], bonds:[bond('R','O'),bond('O','H')]}),
+      withInfo({ key:'aldeido', names:['aldeido','aldeído','aldeidos','aldehydes','aldehyde'], display:'Função orgânica: Aldeído', counts:{C:1,H:1,O:1}, formulaHTML:'R–CHO', formulaPlain:'R-CHO', mass:'Depende do radical R', classification:'Aldeído', description:'Aldeídos apresentam carbonila terminal: R–C(=O)H. Costumam oxidar-se a ácidos carboxílicos.', atoms2d:[atom('R','C',-1.05,0),atom('C','C',0,0),atom('O','O',.75,-.9),atom('H','H',.85,.8)], bonds:[bond('R','C'),bond('C','O',2),bond('C','H')]}),
+      withInfo({ key:'cetona', names:['cetona','cetonas','ketone','ketones'], display:'Função orgânica: Cetona', counts:{C:3,H:6,O:1}, formulaHTML:'R–CO–R\'', formulaPlain:'R-CO-R\'', mass:'Depende dos radicais R e R\'', classification:'Cetona', description:'Cetonas possuem carbonila entre dois carbonos: R–C(=O)–R\'. Exemplo comum: acetona.', atoms2d:[atom('R1','C',-1.2,0),atom('C','C',0,0),atom('R2','C',1.2,0),atom('O','O',0,-1)], bonds:[bond('R1','C'),bond('C','R2'),bond('C','O',2)]}),
+      withInfo({ key:'acidocarboxilico', names:['acido carboxilico','ácido carboxílico','carboxilico','carboxylic acid'], display:'Função orgânica: Ácido carboxílico', counts:{C:1,H:1,O:2}, formulaHTML:'R–COOH', formulaPlain:'R-COOH', mass:'Depende do radical R', classification:'Ácido carboxílico', description:'Contém o grupo carboxila –COOH, responsável pelo caráter ácido de moléculas como ácido acético e ácido fórmico.', atoms2d:[atom('R','C',-1.05,0),atom('C','C',0,0),atom('O1','O',.75,-.9),atom('O2','O',.75,.9),atom('H','H',1.55,.9)], bonds:[bond('R','C'),bond('C','O1',2),bond('C','O2'),bond('O2','H')]}),
+      withInfo({ key:'eter', names:['eter','éter','eteres','éteres','ether'], display:'Função orgânica: Éter', counts:{C:2,H:6,O:1}, formulaHTML:'R–O–R\'', formulaPlain:'R-O-R\'', mass:'Depende dos radicais', classification:'Éter', description:'Éteres têm um oxigênio entre dois grupos orgânicos: R–O–R\'. São relativamente pouco reativos e usados como solventes.', atoms2d:[atom('R1','C',-1.1,0),atom('O','O',0,0),atom('R2','C',1.1,0)], bonds:[bond('R1','O'),bond('O','R2')]}),
+      withInfo({ key:'ester', names:['ester','éster','esteres','ésteres'], display:'Função orgânica: Éster', counts:{C:2,H:3,O:2}, formulaHTML:'R–COO–R\'', formulaPlain:'R-COO-R\'', mass:'Depende dos radicais', classification:'Éster', description:'Ésteres derivam de ácidos carboxílicos e álcoois. Muitos apresentam aromas frutados.', atoms2d:[atom('R1','C',-1.4,0),atom('C','C',-.25,0),atom('O1','O',.35,-.95),atom('O2','O',.55,.55),atom('R2','C',1.6,.55)], bonds:[bond('R1','C'),bond('C','O1',2),bond('C','O2'),bond('O2','R2')]}),
+      withInfo({ key:'amina', names:['amina','aminas','amine'], display:'Função orgânica: Amina', counts:{C:1,H:5,N:1}, formulaHTML:'R–NH₂ / R₂NH / R₃N', formulaPlain:'R-NH2', mass:'Depende dos radicais', classification:'Amina', description:'Aminas são derivadas orgânicas da amônia e geralmente possuem caráter básico.', atoms2d:[atom('R','C',-1,0),atom('N','N',.2,0),atom('H1','H',.95,-.7),atom('H2','H',.95,.7)], bonds:[bond('R','N'),bond('N','H1'),bond('N','H2')]}),
+      withInfo({ key:'amida', names:['amida','amidas','amide'], display:'Função orgânica: Amida', counts:{C:1,H:2,N:1,O:1}, formulaHTML:'R–CONH₂', formulaPlain:'R-CONH2', mass:'Depende do radical R', classification:'Amida', description:'Amidas contêm –CONH₂, –CONHR ou –CONR₂. Ocorrem em proteínas como ligações peptídicas.', atoms2d:[atom('R','C',-1.2,0),atom('C','C',0,0),atom('O','O',.65,-.95),atom('N','N',.85,.75),atom('H1','H',1.55,.35),atom('H2','H',1.45,1.25)], bonds:[bond('R','C'),bond('C','O',2),bond('C','N'),bond('N','H1'),bond('N','H2')]}),
+      withInfo({ key:'haletoorganico', names:['haleto organico','haleto orgânico','haletos organicos','haletos orgânicos','haloalcano','alkyl halide'], display:'Função orgânica: Haleto orgânico', counts:{C:1,H:3,Cl:1}, formulaHTML:'R–X', formulaPlain:'R-X', mass:'Depende de R e do halogênio', classification:'Haleto orgânico', description:'Haletos orgânicos têm halogênio (F, Cl, Br ou I) ligado a carbono. Exemplo de padrão: R–Cl.', atoms2d:[atom('R','C',-.7,0),atom('Cl','Cl',.75,0)], bonds:[bond('R','Cl')]}),
+      withInfo({ key:'aromatico', names:['aromatico','aromático','aromaticos','aromáticos','anel aromatico','benzênico'], display:'Função orgânica: Aromático', counts:{C:6,H:6}, formulaHTML:'Anel aromático', formulaPlain:'anel aromatico', mass:'Depende dos substituintes', classification:'Composto aromático', description:'Aromáticos possuem sistemas cíclicos conjugados com estabilidade especial, como o anel benzênico.', atoms2d:[...Array.from({length:6},(_,i)=>atom('C'+(i+1),'C',Math.cos(Math.PI/6+i*Math.PI/3),Math.sin(Math.PI/6+i*Math.PI/3)))], bonds:[bond('C1','C2',2),bond('C2','C3'),bond('C3','C4',2),bond('C4','C5'),bond('C5','C6',2),bond('C6','C1')]}),
+      withInfo({ key:'hidrocarboneto', names:['hidrocarboneto','hidrocarbonetos','alcano','alcenos','alceno','alcino','alcinos'], display:'Função orgânica: Hidrocarboneto', counts:{C:2,H:6}, formulaHTML:'CₓHᵧ', formulaPlain:'CxHy', mass:'Depende de x e y', classification:'Hidrocarboneto', description:'Hidrocarbonetos contêm apenas carbono e hidrogênio. Podem ser alcanos, alcenos, alcinos ou aromáticos.', atoms2d:[atom('C1','C',-.65,0),atom('C2','C',.65,0),atom('H1','H',-1.35,-.85),atom('H2','H',-1.35,.85),atom('H3','H',1.35,-.85),atom('H4','H',1.35,.85)], bonds:[bond('C1','C2',2),bond('C1','H1'),bond('C1','H2'),bond('C2','H3'),bond('C2','H4')]})
+    ];
+
+    const DB = [...molecules, ...genericFunctions];
+    DB.forEach(m => { m.index = m.names.map(normalize); if (!m.atoms3d) m.atoms3d = m.atoms2d.map(a => ({...a, z: 0})); });
+
+    // Gerador didático para nomes IUPAC simples de cadeias alifáticas.
+    // Exemplos aceitos: pentan-2-ona, but-3-in-2-ona, hex-2-en-1-ol,
+    // 3-metil-pentan-2-ona, acido butanoico, butanamida, propan-1-amina.
+    function parseSimpleIUPAC(input){
+      const raw = (input||'').trim();
+      let s = raw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+      s = s.replace(/ácido|acido/g,'acido').replace(/\s+/g,'-').replace(/--+/g,'-');
+      const roots = {met:1, et:2, prop:3, but:4, pent:5, hex:6, hept:7, oct:8, non:9, dec:10};
+      const rootMatch = s.match(/(?:^|-)(met|et|prop|but|pent|hex|hept|oct|non|dec)(?:an|en|in|ano|eno|ino|a|o)?/);
+      if(!rootMatch) return null;
+      const root = rootMatch[1], n = roots[root];
+      const rootIndex = rootMatch.index + (rootMatch[0].startsWith('-') ? 1 : 0);
+      const prefixPart = s.slice(0, rootIndex);
+      const suffixPart = s.slice(rootIndex);
+
+      const invalid = [];
+      const substituents = [];
+      const subRegex = /((?:\d+,)*\d+)-?(di|tri|tetra)?(metil|etil)/g;
+      let sm;
+      while((sm = subRegex.exec(prefixPart))){
+        const locants = sm[1].split(',').map(Number);
+        const size = sm[3] === 'etil' ? 2 : 1;
+        locants.forEach(loc => loc>=1 && loc<=n ? substituents.push({loc, size, name:sm[3]}) : invalid.push(loc));
+      }
+      if(invalid.length) return null;
+
+      const unsat = {};
+      const en = suffixPart.match(/(?:^|\D)(\d+)-?en/);
+      const inn = suffixPart.match(/(?:^|\D)(\d+)-?in/);
+      if(en){ const p=+en[1]; if(p<1 || p>=n) return null; unsat[p]=2; }
+      if(inn){ const p=+inn[1]; if(p<1 || p>=n) return null; unsat[p]=3; }
+
+      let functional = 'Hidrocarboneto', ftype = 'hidrocarboneto', floc = null;
+      if(/oico$|acido-/.test(s)){ ftype='acido'; floc=1; functional='Ácido carboxílico'; }
+      else if(/amida$/.test(s)){ ftype='amida'; floc=1; functional='Amida'; }
+      else if(/amina$/.test(s)){ ftype='amina'; floc=(suffixPart.match(/(\d+)-?amina/)||[])[1] ? +(suffixPart.match(/(\d+)-?amina/)[1]) : 1; functional='Amina'; }
+      else if(/ona$/.test(s)){ ftype='cetona'; floc=(suffixPart.match(/(\d+)-?ona/)||[])[1] ? +(suffixPart.match(/(\d+)-?ona/)[1]) : (n>=3 ? 2 : null); functional='Cetona'; }
+      else if(/al$/.test(s)){ ftype='aldeido'; floc=1; functional='Aldeído'; }
+      else if(/ol$/.test(s)){ ftype='alcool'; floc=(suffixPart.match(/(\d+)-?ol/)||[])[1] ? +(suffixPart.match(/(\d+)-?ol/)[1]) : 1; functional='Álcool'; }
+      if(floc && (floc < 1 || floc > n)) return null;
+      if(ftype==='cetona' && (!floc || floc===1 || floc===n)) return null;
+
+      const atoms = [], bonds = [];
+      const addAtom = (id, el, x, y, z=0) => atoms.push(atom(id,el,x,y,z));
+      const addBond = (a,b,o=1) => bonds.push(bond(a,b,o));
+      for(let i=1;i<=n;i++) addAtom('C'+i,'C',(i-(n+1)/2)*1.18,(i%2?0.13:-0.13),0);
+      for(let i=1;i<n;i++) addBond('C'+i,'C'+(i+1),unsat[i]||1);
+
+      let subCount=0;
+      substituents.forEach((sub, idx) => {
+        const dir = idx%2===0 ? -1 : 1; let prev = 'C'+sub.loc;
+        for(let j=1;j<=sub.size;j++){
+          subCount++; const id='S'+subCount; const base = atoms.find(a=>a.id===prev) || atoms.find(a=>a.id==='C'+sub.loc);
+          addAtom(id,'C',base.x + (j-1)*0.35, base.y + dir*(1.05 + .82*(j-1)), .18*dir);
+          addBond(prev,id,1); prev=id;
+        }
+      });
+
+      if(ftype==='cetona'){ addAtom('Ocarbonil','O',atoms[floc-1].x,atoms[floc-1].y-1.08,-.1); addBond('C'+floc,'Ocarbonil',2); }
+      if(ftype==='aldeido'){ addAtom('Ocarbonil','O',atoms[0].x-.85,atoms[0].y-.75,0); addBond('C1','Ocarbonil',2); }
+      if(ftype==='acido'){ addAtom('Ocarbonil','O',atoms[0].x-.85,atoms[0].y-.75,0); addAtom('Ohidroxi','O',atoms[0].x-.9,atoms[0].y+.78,0); addBond('C1','Ocarbonil',2); addBond('C1','Ohidroxi',1); }
+      if(ftype==='alcool'){ addAtom('Ohidroxi','O',atoms[floc-1].x,atoms[floc-1].y+1.05,0); addBond('C'+floc,'Ohidroxi',1); }
+      if(ftype==='amina'){ addAtom('Namina','N',atoms[floc-1].x,atoms[floc-1].y+1.05,0); addBond('C'+floc,'Namina',1); }
+      if(ftype==='amida'){ addAtom('Ocarbonil','O',atoms[0].x-.85,atoms[0].y-.75,0); addAtom('Namina','N',atoms[0].x-.88,atoms[0].y+.78,0); addBond('C1','Ocarbonil',2); addBond('C1','Namina',1); }
+
+      function valenceUsed(id){ return bonds.reduce((sum,b)=> sum + (b.a===id || b.b===id ? b.order : 0), 0); }
+      const targetValence = {C:4,O:2,N:3};
+      const heavy = [...atoms];
+      let hCount = 0;
+      heavy.forEach(a => {
+        const need = Math.max(0, Math.round((targetValence[a.el]||0) - valenceUsed(a.id)));
+        for(let k=0;k<need;k++){
+          hCount++; const angle = (Math.PI*2*k/Math.max(need,1)) + (a.el==='O' ? .25 : .7);
+          const r = a.el==='C' ? .82 : .7;
+          const hid = 'Hgen'+hCount;
+          addAtom(hid,'H',a.x + Math.cos(angle)*r, a.y + Math.sin(angle)*r, a.z + Math.sin(angle*.7)*.28);
+          addBond(a.id,hid,1);
+        }
+      });
+      const counts = atoms.reduce((acc,a)=>{ acc[a.el]=(acc[a.el]||0)+1; return acc; },{});
+      const multi = Object.entries(unsat).map(([p,o]) => o===2 ? `dupla em ${p}` : `tripla em ${p}`).join(', ');
+      const substTxt = substituents.length ? `${substituents.length} substituinte(s) alquila` : 'sem substituintes explícitos';
+      return withInfo({
+        key:'iupac-'+normalize(raw), names:[raw], display: raw,
+        counts, classification: functional,
+        description: `Estrutura gerada por interpretação didática de nomenclatura IUPAC simples: cadeia principal com ${n} carbono(s), ${substTxt}${multi ? ', '+multi : ''}. Para máxima precisão científica, confira se o nome IUPAC está válido e inclui os locantes da função principal.`,
+        atoms2d: atoms, atoms3d: atoms.map(a=>({...a})), bonds
+      });
+    }
+
+    let pendingMolecule = null, currentMolecule = null, currentMode = null;
+    let view2d = {scale: 95, tx: 0, ty: 0, dragging:false, last:null};
+    let view3d = {scale: 112, rx: -.45, ry: .7, tx: 0, ty: 0, dragging:false, last:null};
+    const svg = document.getElementById('viewer2d'), canvas = document.getElementById('viewer3d'), ctx = canvas.getContext('2d');
+    const wrap = document.getElementById('viewerWrap');
+
+    function findMolecule(q){
+      const n = normalize(q);
+      if (!n) return null;
+      const exact = DB.find(m => m.index.includes(n)) || DB.find(m => m.index.some(x => x.includes(n) || n.includes(x)));
+      return exact || parseSimpleIUPAC(q);
+    }
+
+    function requestVisualization(){
+      const q = document.getElementById('query').value.trim();
+      const m = findMolecule(q);
+      document.getElementById('notice').classList.remove('show');
+      if (!m) { document.getElementById('notice').classList.add('show'); return; }
+      pendingMolecule = m;
+      document.getElementById('modalMol').innerHTML = `<span class="pill">${m.display}</span> Escolha o tipo de modelo antes da geração.`;
+      document.getElementById('modalBackdrop').classList.add('show');
+    }
+
+    function renderInfo(m){
+      const atomsUsed = [...new Set(m.atoms2d.map(a => a.el).filter(e => ELEMENTS[e]))];
+      document.getElementById('infoBox').innerHTML = `
+        <div class="kv-row"><div class="kv-label">Nome</div><div class="kv-value">${m.display}</div></div>
+        <div class="kv-row"><div class="kv-label">Fórmula molecular / padrão</div><div class="kv-value formula">${m.formulaHTML}</div></div>
+        <div class="kv-row"><div class="kv-label">Massa molar</div><div class="kv-value">${m.mass}</div></div>
+        <div class="kv-row"><div class="kv-label">Classificação</div><div class="kv-value">${m.classification}</div></div>`;
+      document.getElementById('descBox').textContent = m.description;
+      document.getElementById('legend').innerHTML = atomsUsed.map(e => `<div class="legend-item"><span class="swatch" style="background:${ELEMENTS[e].color}"></span>${e} — ${ELEMENTS[e].name}</div>`).join('');
+    }
+
+    function generate(mode){
+      currentMolecule = pendingMolecule; currentMode = mode;
+      document.getElementById('modalBackdrop').classList.remove('show');
+      document.getElementById('emptyState').style.display = 'none';
+      document.getElementById('switchBtn').disabled = false;
+      document.getElementById('viewerName').textContent = currentMolecule.display;
+      document.getElementById('viewerMode').textContent = mode === '2d' ? 'Modelo 2D — arraste para mover; use a roda/pinça para zoom.' : 'Modelo 3D — arraste para rotacionar; use a roda/pinça para zoom.';
+      renderInfo(currentMolecule);
+      resetView(false);
+      if (mode === '2d') { svg.style.display='block'; canvas.style.display='none'; render2D(); }
+      else { svg.style.display='none'; canvas.style.display='block'; render3D(); }
+    }
+
+    function resetView(rerender=true){
+      view2d = {scale: 95, tx: 0, ty: 0, dragging:false, last:null};
+      view3d = {scale: 112, rx: -.45, ry: .7, tx: 0, ty: 0, dragging:false, last:null};
+      if (rerender && currentMolecule) currentMode === '2d' ? render2D() : render3D();
+    }
+
+    function resizeCanvas(){ const r = canvas.getBoundingClientRect(); const dpr = window.devicePixelRatio || 1; canvas.width = Math.max(1, r.width*dpr); canvas.height = Math.max(1, r.height*dpr); ctx.setTransform(dpr,0,0,dpr,0,0); }
+    function atomById(m, id, arr){ return arr.find(a => a.id === id); }
+    function bondLines(x1,y1,x2,y2,order,sep=8){
+      const dx=x2-x1, dy=y2-y1, len=Math.hypot(dx,dy)||1, nx=-dy/len, ny=dx/len;
+      if (order===1) return [[x1,y1,x2,y2]];
+      if (order===2) return [[x1+nx*sep/2,y1+ny*sep/2,x2+nx*sep/2,y2+ny*sep/2],[x1-nx*sep/2,y1-ny*sep/2,x2-nx*sep/2,y2-ny*sep/2]];
+      return [[x1,y1,x2,y2],[x1+nx*sep,y1+ny*sep,x2+nx*sep,y2+ny*sep],[x1-nx*sep,y1-ny*sep,x2-nx*sep,y2-ny*sep]];
+    }
+    function render2D(){
+      if (!currentMolecule) return;
+      const r = wrap.getBoundingClientRect(), w = r.width, h = r.height;
+      svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      const cx = w/2 + view2d.tx, cy = h/2 + view2d.ty;
+      const pts = Object.fromEntries(currentMolecule.atoms2d.map(a => [a.id, {x: cx + a.x*view2d.scale, y: cy + a.y*view2d.scale, a}]));
+      let html = `<defs><filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+      currentMolecule.bonds.forEach(b => {
+        const p1=pts[b.a], p2=pts[b.b]; if(!p1||!p2) return;
+        bondLines(p1.x,p1.y,p2.x,p2.y,b.order,8).forEach(line => html += `<line x1="${line[0]}" y1="${line[1]}" x2="${line[2]}" y2="${line[3]}" stroke="rgba(238,247,255,.86)" stroke-width="4.2" stroke-linecap="round"/>`);
+      });
+      currentMolecule.atoms2d.forEach(a => {
+        const p=pts[a.id], el=ELEMENTS[a.el] || ELEMENTS.C, rad = a.el==='H'?15:20;
+        html += `<circle cx="${p.x}" cy="${p.y}" r="${rad}" fill="${el.color}" stroke="rgba(255,255,255,.75)" stroke-width="2" filter="url(#glow)"/>`;
+        const fill = (a.el==='H'||a.el==='O'||a.el==='N'||a.el==='Cl') ? '#07111f' : '#fff';
+        html += `<text x="${p.x}" y="${p.y+5}" text-anchor="middle" font-size="${a.el==='Cl'?15:17}" fill="${fill}">${a.el==='C' && a.id.startsWith('R') ? 'R' : a.el}</text>`;
+      });
+      svg.innerHTML = html;
+    }
+
+    function rotatePoint(a){
+      let {x,y,z}=a; const cy=Math.cos(view3d.ry), sy=Math.sin(view3d.ry), cx=Math.cos(view3d.rx), sx=Math.sin(view3d.rx);
+      let x1 = x*cy + z*sy, z1 = -x*sy + z*cy; let y1 = y*cx - z1*sx, z2 = y*sx + z1*cx;
+      return {...a, x:x1, y:y1, z:z2};
+    }
+    function drawCylinder(p1,p2,order){
+      const dx=p2.sx-p1.sx, dy=p2.sy-p1.sy, len=Math.hypot(dx,dy)||1, nx=-dy/len, ny=dx/len;
+      // Ligações 3D mais grossas e com contorno escuro para diferenciar melhor
+      // ligação simples, dupla e tripla no fundo do visualizador.
+      const offsets = order===1 ? [0] : order===2 ? [-7,7] : [-12,0,12];
+      const coreWidth = order===1 ? 15 : 10;
+      const outlineWidth = coreWidth + 5;
+      offsets.forEach(off => {
+        // contorno/limite da ligação
+        ctx.strokeStyle = 'rgba(3,10,20,.78)';
+        ctx.lineWidth = outlineWidth;
+        ctx.lineCap='round';
+        ctx.beginPath();
+        ctx.moveTo(p1.sx+nx*off,p1.sy+ny*off);
+        ctx.lineTo(p2.sx+nx*off,p2.sy+ny*off);
+        ctx.stroke();
+
+        // corpo cilíndrico com brilho
+        const grad = ctx.createLinearGradient(p1.sx+nx*off,p1.sy+ny*off,p2.sx+nx*off,p2.sy+ny*off);
+        grad.addColorStop(0,'rgba(245,250,255,.98)');
+        grad.addColorStop(.46,'rgba(116,210,255,.98)');
+        grad.addColorStop(.54,'rgba(77,170,225,.98)');
+        grad.addColorStop(1,'rgba(245,250,255,.98)');
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = coreWidth;
+        ctx.lineCap='round';
+        ctx.beginPath();
+        ctx.moveTo(p1.sx+nx*off,p1.sy+ny*off);
+        ctx.lineTo(p2.sx+nx*off,p2.sy+ny*off);
+        ctx.stroke();
+      });
+    }
+    function render3D(){
+      if (!currentMolecule) return;
+      resizeCanvas();
+      const r=canvas.getBoundingClientRect(), w=r.width, h=r.height; ctx.clearRect(0,0,w,h);
+      ctx.fillStyle='rgba(255,255,255,.018)'; for(let i=0;i<45;i++){ ctx.beginPath(); ctx.arc((i*83)%w,(i*47)%h,1.1,0,Math.PI*2); ctx.fill(); }
+      const rotated = currentMolecule.atoms3d.map(rotatePoint).map(p => ({...p, sx:w/2+view3d.tx+p.x*view3d.scale, sy:h/2+view3d.ty+p.y*view3d.scale, depth:p.z}));
+      const map = Object.fromEntries(rotated.map(p => [p.id,p]));
+      const bondItems = currentMolecule.bonds.map(b => ({...b, z: ((map[b.a]?.depth||0)+(map[b.b]?.depth||0))/2 })).sort((a,b)=>a.z-b.z);
+      bondItems.forEach(b => { const p1=map[b.a], p2=map[b.b]; if(p1&&p2) drawCylinder(p1,p2,b.order); });
+      rotated.sort((a,b)=>a.depth-b.depth).forEach(a => {
+        const el=ELEMENTS[a.el] || ELEMENTS.C; const base = (a.el==='H'?16: a.el==='Cl'?30: a.el==='Br'?33:24); const rad = Math.max(8, base + a.depth*2.5);
+        const grd=ctx.createRadialGradient(a.sx-rad*.35,a.sy-rad*.35,rad*.15,a.sx,a.sy,rad);
+        grd.addColorStop(0,'#ffffff'); grd.addColorStop(.16, el.color); grd.addColorStop(1, shade(el.color, -.42));
+        ctx.fillStyle=grd; ctx.strokeStyle='rgba(255,255,255,.72)'; ctx.lineWidth=2;
+        ctx.beginPath(); ctx.arc(a.sx,a.sy,rad,0,Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = (a.el==='C'||a.el==='Br'||a.el==='I') ? '#fff' : '#06101c'; ctx.font = '800 14px '+getComputedStyle(document.body).fontFamily; ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.fillText(a.el==='C' && a.id.startsWith('R') ? 'R' : a.el, a.sx, a.sy);
+      });
+    }
+    function shade(hex, amt){
+      hex=hex.replace('#',''); const n=parseInt(hex,16); let r=(n>>16)+Math.round(255*amt), g=((n>>8)&255)+Math.round(255*amt), b=(n&255)+Math.round(255*amt);
+      return `rgb(${Math.max(0,Math.min(255,r))},${Math.max(0,Math.min(255,g))},${Math.max(0,Math.min(255,b))})`;
+    }
+
+    let pinch = {active:false, dist:0};
+    function pointerPos(e){ const t=e.touches?.[0] || e; return {x:t.clientX, y:t.clientY}; }
+    function touchDistance(e){ const [a,b]=e.touches; return Math.hypot(a.clientX-b.clientX, a.clientY-b.clientY); }
+    function onDown(e){
+      if(!currentMolecule) return; e.preventDefault();
+      if(e.touches && e.touches.length === 2){ pinch.active = true; pinch.dist = touchDistance(e); view2d.dragging=false; view3d.dragging=false; return; }
+      const p=pointerPos(e); if(currentMode==='2d'){ view2d.dragging=true; view2d.last=p; } else { view3d.dragging=true; view3d.last=p; }
+    }
+    function onMove(e){
+      if(!currentMolecule) return;
+      if(e.touches && e.touches.length === 2 && pinch.active){
+        e.preventDefault(); const d = touchDistance(e); const factor = Math.max(.86, Math.min(1.16, d / (pinch.dist || d)));
+        if(currentMode==='2d'){ view2d.scale *= factor; render2D(); } else { view3d.scale *= factor; render3D(); }
+        pinch.dist = d; return;
+      }
+      const p=pointerPos(e);
+      if(currentMode==='2d' && view2d.dragging){ view2d.tx += p.x-view2d.last.x; view2d.ty += p.y-view2d.last.y; view2d.last=p; render2D(); }
+      if(currentMode==='3d' && view3d.dragging){ view3d.ry += (p.x-view3d.last.x)*.012; view3d.rx += (p.y-view3d.last.y)*.012; view3d.last=p; render3D(); }
+    }
+    function onUp(){ view2d.dragging=false; view3d.dragging=false; pinch.active=false; }
+    function onWheel(e){ if(!currentMolecule) return; e.preventDefault(); const factor = e.deltaY < 0 ? 1.09 : .92; if(currentMode==='2d'){ view2d.scale*=factor; render2D(); } else { view3d.scale*=factor; render3D(); } }
+
+    document.getElementById('searchBtn').addEventListener('click', requestVisualization);
+    document.getElementById('query').addEventListener('keydown', e => { if(e.key==='Enter') requestVisualization(); });
+    document.getElementById('chips').addEventListener('click', e => { if(e.target.dataset.q){ document.getElementById('query').value=e.target.dataset.q; requestVisualization(); } });
+    document.getElementById('choose2d').addEventListener('click', () => generate('2d'));
+    document.getElementById('choose3d').addEventListener('click', () => generate('3d'));
+    document.getElementById('cancelModal').addEventListener('click', () => document.getElementById('modalBackdrop').classList.remove('show'));
+    document.getElementById('resetBtn').addEventListener('click', () => resetView(true));
+    document.getElementById('switchBtn').addEventListener('click', () => { if(!currentMolecule) return; pendingMolecule=currentMolecule; document.getElementById('modalMol').innerHTML = `<span class="pill">${currentMolecule.display}</span> Escolha novamente o tipo de modelo.`; document.getElementById('modalBackdrop').classList.add('show'); });
+    wrap.addEventListener('mousedown', onDown); window.addEventListener('mousemove', onMove); window.addEventListener('mouseup', onUp);
+    wrap.addEventListener('touchstart', onDown, {passive:false}); window.addEventListener('touchmove', onMove, {passive:false}); window.addEventListener('touchend', onUp);
+    wrap.addEventListener('wheel', onWheel, {passive:false});
+    window.addEventListener('resize', () => currentMode==='2d'?render2D():render3D());
+
+    // iniciar sem gerar qualquer modelo: a escolha 2D/3D só aparece após pesquisa válida.
+    svg.style.display='none'; canvas.style.display='none';
+  </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a0dde2626c35df4b',t:'MTc4MTgyMzM1NQ=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
